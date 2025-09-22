@@ -1,0 +1,34 @@
+#!/usr/bin/env python
+import subprocess
+from email.policy import default
+from random import randint
+import optparse
+
+
+def get_arguments():
+    parser = optparse.OptionParser()
+    parser.add_option("-i", "--interface", dest="interface", default='eth0', help="interface to change MAC address")
+    parser.add_option("-m", "--mac", dest="new_mac", default='00:11:22:33:44:55', help="New MAC address")
+    (options, arguments) = parser.parse_args()
+    return options
+
+def change_mac(interface, new_mac):
+    print('[+] Changing MAC address for ' + interface + ' to ' + new_mac)
+
+    subprocess.call('ifconfig {} down'.format(interface), shell=True)
+    subprocess.call('ifconfig {} hw ether {}'.format(interface, new_mac), shell=True)
+    subprocess.call('ifconfig {} up'.format(interface), shell=True)
+
+def check_mac():
+    print('[+] Checking MAC address')
+    ifconfig_result = subprocess.check_output(['ifconfig', options.interface]).decode('utf-8')
+    if options.new_mac in ifconfig_result:
+        subprocess.call('ifconfig {}'.format(options.interface), shell=True)
+    else:
+        print('[-] This mac addres can not be used')
+options=get_arguments()
+change_mac(options.interface,options.new_mac)
+check_mac()
+
+
+
